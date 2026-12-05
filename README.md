@@ -1,8 +1,60 @@
-# RECEPY Astra · 2026
+# RECEPY Astra
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
+[![CI](https://github.com/juanp21blo/recepy-astra/actions/workflows/ci.yml/badge.svg)](https://github.com/juanp21blo/recepy-astra/actions/workflows/ci.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](tsconfig.json)
+[![Expo SDK](https://img.shields.io/badge/Expo_SDK-58-black.svg)](package.json)
 
 <img src="assets/recepy-logo.png" alt="RECEPY" width="220" />
 
-Nueva implementación de RECEPY en 2026, independiente de [Recepy Legacy (2021)](https://github.com/own21m/recepy-legacy). Prototipo funcional para iOS, Android y web, con persistencia local y contenido social de demostración.
+Open-source, deterministic **bilingual (Spanish/English) recipe parser, editorial clarity linter, and interactive cooking guide engine**, paired with an adaptive **React Native 0.88 + Expo SDK 58 + React 19.3** client for iOS, Android, and Web.
+
+Unlike LLM-dependent recipe importers that hallucinate missing temperatures, invent cooking durations, or alter ingredient ratios, RECEPY Astra's zero-dependency domain engine (`src/domain/`) parses free-form culinary text deterministically on-device, surfaces ambiguity warnings explicitly, links ingredients to steps via stem matching, and scales quantities safely across Spanish and English.
+
+## Reusable Open-Source Domain Engine (`recepy-astra/domain`)
+
+All core parsing, review, cooking-step decomposition, and gesture/viewport math modules live in [`src/domain/`](src/domain/index.ts) with **zero external runtime dependencies** and **83 automated tests** running directly on Node.js 22+:
+
+```ts
+import {
+  parseRecipeText,
+  scaleIngredient,
+  reviewRecipeClarity,
+  buildStepGuide,
+} from 'recepy-astra/domain';
+
+const recipe = parseRecipeText(`
+Rigatoni con tomate asado
+Porciones: 2
+Tiempo: 30 minutos
+
+Ingredientes:
+- 200 g de rigatoni
+- 350 g de tomates cherry
+- Sal al gusto
+
+Preparación:
+1. Hornea los tomates a 200 °C durante 20 minutos hasta que estén tiernos.
+2. Cuece el rigatoni durante 10 minutos al dente y mezcla.
+`);
+
+console.log(scaleIngredient(recipe.ingredients[0], recipe.servings, 4)); // "400 g"
+console.log(reviewRecipeClarity(recipe)); // [] (temperature + finish cues present)
+console.log(buildStepGuide(recipe.steps[0].instruction)); // actions, temperatures, signals, techniques
+```
+
+### Architecture & Exported Modules
+
+- **`recipeParser.ts`** — Bilingual (`es`/`en`) free-text parser supporting Unicode vulgar fractions (`½`, `¾`), mixed numbers, comma/dot decimals, metric & customary culinary units, ingredient-to-step stem linking, and non-destructive range preservation.
+- **`recipeReview.ts`** — Deterministic editorial linter that flags missing oven temperatures or missing visual/duration completion cues on heating steps without fabricating instructions.
+- **`cookingGuide.ts`** — Decomposes paragraph instructions into atomic cooking actions, extracts explicit temperatures and visual doneness cues (`hasta que...` / `until...`), and attaches contextual culinary glossary hints.
+- **`menuGesture.ts`, `panelGesture.ts`, `keyboardLayout.ts`** — Pure geometric state machines for hold-slide-release morphing navigation, directional sheet tracking, and window-coordinate iOS modal keyboard overlap calculation.
+
+---
+
+## Aplicación multiplataforma (ES)
+
+Implementación completa de RECEPY en 2026, independiente de [Recepy Legacy (2021)](https://github.com/juanp21blo/recepy-legacy), diseñada para iOS, Android y web con persistencia local.
 
 Aplicación de RECEPY con **React Native 0.88, Expo SDK 58 y React 19.3**. El tema se adapta al sistema: negro en modo oscuro y beige en modo claro. El logo conserva su identidad roja y los botones tienen extremos circulares. El feed móvil ocupa toda la pantalla, sin pestañas, filtros ni selector de cuadrícula; en la web de escritorio, la receta aparece junto a la publicación cuando hay espacio. El perfil está centrado y las pantallas usan textos directos. El mismo proyecto tiene una vista web local para desarrollar y revisar el diseño.
 
@@ -19,7 +71,7 @@ La dirección local y el QR dependen de la red y se generan al iniciar el servid
 Desde esta carpeta, con Node.js y pnpm disponibles:
 
 ```sh
-git clone https://github.com/own21m/recepy-astra.git
+git clone https://github.com/juanp21blo/recepy-astra.git
 cd recepy-astra
 pnpm install
 pnpm start
@@ -150,6 +202,12 @@ pnpm export:web
 pnpm export:ios
 ```
 
-Las comprobaciones recientes incluyen **TypeScript y 82 pruebas automatizadas**: 33 del analizador bilingüe, 9 de geometría del menú, 5 de cierre de paneles, 6 de apertura de recetas, 7 de apertura de comentarios, 6 de comentarios, 7 del ajuste del teclado, 6 de la guía de cocina y 3 de la revisión de claridad. Durante el desarrollo se exportaron bundles para web e iOS; exportar un bundle no equivale a generar una app firmada ni a ejecutarla en un iPhone físico.
+Las comprobaciones recientes incluyen **TypeScript y 83 pruebas automatizadas** (ejecutables sin dependencias externas mediante `npm test` en Node 22+): motor SDK público, 33 del analizador bilingüe, 9 de geometría del menú, 5 de cierre de paneles, 6 de apertura de recetas, 7 de apertura de comentarios, 6 de comentarios, 7 del ajuste del teclado, 6 de la guía de cocina y 3 de la revisión de claridad. Durante el desarrollo se exportaron bundles para web e iOS; exportar un bundle no equivale a generar una app firmada ni a ejecutarla en un iPhone físico.
 
-El analizador y sus pruebas están en `src/domain/recipeParser.ts` y `src/domain/recipeParser.test.ts`. La geometría del menú, los paneles, el teclado, los comentarios, la guía de cocina y la revisión de claridad también tienen pruebas en `src/domain`. La interfaz nativa está en `src/screens`; los botones y materiales compartidos están en `src/components/primitives.tsx`. El ajuste del teclado está en `src/components/SheetPanel.tsx`. Los datos sociales de muestra están en `src/data/recipes.ts`.
+El analizador y sus pruebas están en `src/domain/recipeParser.ts` y `src/domain/recipeParser.test.ts`, y el punto de entrada reutilizable está en `src/domain/index.ts`. La geometría del menú, los paneles, el teclado, los comentarios, la guía de cocina y la revisión de claridad también tienen pruebas en `src/domain`. La interfaz nativa está en `src/screens`; los botones y materiales compartidos están en `src/components/primitives.tsx`. El ajuste del teclado está en `src/components/SheetPanel.tsx`. Los datos sociales de muestra están en `src/data/recipes.ts`.
+
+## Contribuir y Licencia
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para conocer las guías de diseño determinista, paridad bilingüe y ejecución de pruebas, y [SECURITY.md](SECURITY.md) para reportes de seguridad.
+
+Distribuido bajo la licencia [MIT](LICENSE) — Copyright (c) 2026 Juanpablo (`juanp21blo`).
