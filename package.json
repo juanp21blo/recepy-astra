@@ -1,14 +1,40 @@
 {
-  "name": "recepy-app",
-  "version": "0.2.0",
-  "private": true,
+  "name": "recepy-astra",
+  "version": "0.3.0",
+  "description": "Deterministic bilingual (ES/EN) recipe parser, interactive cooking guide engine, and cross-platform React Native + Web client.",
+  "license": "MIT",
+  "author": "Juanpablo (https://github.com/juanp21blo)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/juanp21blo/recepy-astra.git"
+  },
+  "homepage": "https://github.com/juanp21blo/recepy-astra#readme",
+  "bugs": {
+    "url": "https://github.com/juanp21blo/recepy-astra/issues"
+  },
+  "keywords": [
+    "recipe-parser",
+    "nlp",
+    "deterministic-parser",
+    "bilingual",
+    "spanish",
+    "english",
+    "cooking-guide",
+    "react-native",
+    "expo",
+    "typescript"
+  ],
   "main": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./domain": "./src/domain/index.ts"
+  },
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "start": "expo start --go --lan",
     "web": "expo start --web --port 8081",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test --test-concurrency=1 src/domain/recipeParser.test.ts src/domain/menuGesture.test.ts src/domain/panelGesture.test.ts src/domain/recipeOpeningGesture.test.ts src/domain/commentsOpeningGesture.test.ts src/domain/commentThreads.test.ts src/domain/keyboardLayout.test.ts src/domain/cookingGuide.test.ts src/domain/recipeReview.test.ts",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 src/domain/index.test.ts src/domain/recipeParser.test.ts src/domain/menuGesture.test.ts src/domain/panelGesture.test.ts src/domain/recipeOpeningGesture.test.ts src/domain/commentsOpeningGesture.test.ts src/domain/commentThreads.test.ts src/domain/keyboardLayout.test.ts src/domain/cookingGuide.test.ts src/domain/recipeReview.test.ts",
     "export:web": "expo export --platform web --output-dir dist-web",
     "export:ios": "expo export --platform ios --output-dir dist-ios"
   },
